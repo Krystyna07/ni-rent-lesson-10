@@ -7,6 +7,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   test:
     name: Test with pytest
@@ -24,10 +28,44 @@ jobs:
       run: uv sync --dev
 
     - name: Run tests
-      run: uv run pytest tests -v 
+      run: uv run pytest tests -v
 
     - name: Run linter (code/src)
       run: uv run ruff check src --exit-zero
 
     - name: Run linter (main_demo.py)
       run: uv run ruff check main_demo.py --exit-zero
+
+  docs:
+    name: Build and deploy docs
+    needs: test
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Install UV
+      uses: astral-sh/setup-uv@v7
+      with:
+        python-version-file: ".python-version"
+
+    - name: Install the project
+      run: uv sync --dev
+
+    - name: Generate documentation with pdoc
+      run: uv run pdoc src -o ./docs
+
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: "./docs"
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
