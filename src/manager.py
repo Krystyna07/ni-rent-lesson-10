@@ -31,6 +31,12 @@ class Manager:
             parameters (Parameters): Configuration object containing paths to
                 JSON data files and financial limits.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> "apart-polanka" in manager.apartments
+            True
+
         """
         self.parameters: Parameters = parameters
         """Configuration parameters defining JSON file paths and transfer limits."""
@@ -60,6 +66,14 @@ class Manager:
 
         Populates ``apartments``, ``tenants``, ``transfers``, ``bills``,
         and ``tenants_blacklist``.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_data()
+            >>> len(manager.tenants)
+            3
+
         """
         self.apartments = Apartment.from_json_file(self.parameters.apartments_json_path)
         self.tenants = Tenant.from_json_file(self.parameters.tenants_json_path)
@@ -74,6 +88,14 @@ class Manager:
 
         Populates ``apartment_events`` using
         ``self.parameters.apartment_events_json_path``.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_additional_data()
+            >>> len(manager.apartment_events)
+            3
+
         """
         self.apartment_events = ApartmentEvent.from_json_file(
             self.parameters.apartment_events_json_path
@@ -98,6 +120,14 @@ class Manager:
         ------
             ValueError: If apartment_key does not exist in self.apartments.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_additional_data()
+            >>> events = manager.generate_apartment_events_report("apart-polanka")
+            >>> len(events)
+            3
+
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -116,6 +146,12 @@ class Manager:
             bool: True if all tenant apartment keys exist in self.apartments,
                 False otherwise.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenants_apartment_keys()
+            True
+
         """
         for tenant in self.tenants.values():
             if tenant.apartment not in self.apartments:
@@ -132,6 +168,13 @@ class Manager:
         Returns:
         -------
             Apartment | None: Matching Apartment instance, or None if not found.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> apartment = manager.get_apartment("apart-polanka")
+            >>> apartment.name
+            'Polanka'
 
         """
         return self.apartments.get(apartment_key, None)
@@ -156,6 +199,12 @@ class Manager:
         Raises:
         ------
             ValueError: If month is provided and not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_apartment_costs("apart-polanka", year=2025, month=1)
+            910.0
 
         """
         if month is not None and (month < 1 or month > 12):
@@ -191,6 +240,13 @@ class Manager:
         Raises:
         ------
             ValueError: If month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> settlement = manager.get_settlement("apart-polanka", year=2025, month=1)
+            >>> settlement.total_due_pln
+            910.0
 
         """
         if month < 1 or month > 12:
@@ -228,6 +284,14 @@ class Manager:
         Raises:
         ------
             ValueError: If apartment_settlement.month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> settlement = manager.get_settlement("apart-polanka", year=2025, month=1)
+            >>> tenant_settlements = manager.create_tenants_settlements(settlement)
+            >>> len(tenant_settlements)
+            3
 
         """
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
@@ -272,6 +336,12 @@ class Manager:
         ------
             ValueError: If month is not between 1 and 12.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_debtors("apart-polanka", year=2025, month=1)
+            []
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -311,6 +381,12 @@ class Manager:
         -------
             float: Tax amount in PLN rounded to the nearest whole unit.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.calculate_tax(year=2025, month=1, tax_rate=0.085)
+            638.0
+
         """
         total_income = sum(
             transfer.amount_pln
@@ -326,6 +402,12 @@ class Manager:
         -------
             float: Difference between received deposit transfers and total
                 required deposits in PLN (negative values indicate a shortfall).
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_deposits()
+            -8700.0
 
         """
         total_deposits = 0.0
@@ -352,6 +434,12 @@ class Manager:
         -------
             float: The annual balance (total transfer income minus total bills)
                 in PLN.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_annual_balance(year=2025)
+            6490.0
 
         """
         total_income = sum(
@@ -382,6 +470,12 @@ class Manager:
             ValueError: If month is not between 1 and 12 or apartment_key does
                 not exist in self.apartments.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.has_any_bills("apart-polanka", year=2025, month=1)
+            True
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -406,6 +500,12 @@ class Manager:
         -------
             bool: True if all transfers are within range, False otherwise.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_amount_range()
+            True
+
         """
         for transfer in self.transfers:
             if (
@@ -426,6 +526,12 @@ class Manager:
         -------
             bool: True if the tenant is blacklisted, False otherwise.
 
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenant_blacklist("Jan Nowak")
+            True
+
         """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
@@ -441,6 +547,12 @@ class Manager:
         Returns:
         -------
             bool: True if all transfers pass validation, False otherwise.
+
+        Example:
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_tenant()
+            True
 
         """
         for transfer in self.transfers:

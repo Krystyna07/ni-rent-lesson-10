@@ -7,7 +7,15 @@ from pydantic import BaseModel
 
 
 class Parameters(BaseModel):
-    """Configuration parameters for the apartment management system."""
+    """Configuration parameters for the apartment management system.
+
+    Example:
+    -------
+        >>> params = Parameters(max_transfer_pln=5000.0)
+        >>> params.apartments_json_path
+        'data/apartments.json'
+
+    """
 
     apartments_json_path: str = "data/apartments.json"
     """Path to the JSON file containing apartment definitions."""
@@ -78,6 +86,12 @@ class Apartment(BaseModel):
         ------
             AssertionError: If the loaded JSON root object is not a dictionary.
 
+        Example:
+        -------
+            >>> apartments = Apartment.from_json_file("data/apartments.json")
+            >>> "apart-polanka" in apartments
+            True
+
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -126,6 +140,12 @@ class Tenant(BaseModel):
         ------
             AssertionError: If the loaded JSON root object is not a dictionary.
 
+        Example:
+        -------
+            >>> tenants = Tenant.from_json_file("data/tenants.json")
+            >>> tenants["tenant-1"].name
+            'Jan Nowak'
+
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -158,6 +178,12 @@ class TenantBlacklistEntry(BaseModel):
         Raises:
         ------
             AssertionError: If the loaded JSON root object is not a list.
+
+        Example:
+        -------
+            >>> entries = TenantBlacklistEntry.from_json_file("data/tenants_blacklist.json")
+            >>> entries[0].tenant
+            'Jan Nowak'
 
         """
         data = None
@@ -204,6 +230,12 @@ class Transfer(BaseModel):
         ------
             AssertionError: If the loaded JSON root object is not a list.
 
+        Example:
+        -------
+            >>> transfers = Transfer.from_json_file("data/transfers.json")
+            >>> len(transfers) > 0
+            True
+
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -248,6 +280,12 @@ class Bill(BaseModel):
         Raises:
         ------
             AssertionError: If the loaded JSON root object is not a list.
+
+        Example:
+        -------
+            >>> bills = Bill.from_json_file("data/bills.json")
+            >>> bills[0].type
+            'rent'
 
         """
         data = None
@@ -343,6 +381,12 @@ class ApartmentEvent(BaseModel):
         Raises:
         ------
             AssertionError: If the loaded JSON root object is not a list.
+
+        Example:
+        -------
+            >>> events = ApartmentEvent.from_json_file("data/apartment_events.json")
+            >>> len(events) > 0
+            True
 
         """
         data = None
